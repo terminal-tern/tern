@@ -1,0 +1,41 @@
+# Tern's remote service: logs clients in as local users and serves their
+# session daemons over QUIC (UDP 8376, and Stencil's relay, my.omp.sh, for
+# clients that reach it by endpoint id where UDP 8376 is not reachable).
+# Written by `tern remote install`; who may log in is the policy's
+# access.toml in its state directory. A stop or restart (SIGTERM) tells
+# connected clients, which reconnect at once.
+[Unit]
+Description=Tern remote sessions
+Documentation=https://stencil.so
+After=network-online.target tailscaled.service
+Wants=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=10
+
+[Service]
+# Tern itself is the main process (never wrap it in sudo or a shell): a
+# stop signals it, and it closes its sockets and exits.
+Type=exec
+ExecStart=@TERN@ remote serve@ARGS@
+@ENV@
+Restart=on-failure
+RestartSec=2
+# Bad arguments (exit status 2) do not fix themselves by restarting.
+RestartPreventExitStatus=2
+# Logins need root: setuid, PAM sessions and utmp.
+User=root
+# Users' session daemons outlive the service (as tmux outlives sshd): a
+# stop signals only the service process. Nothing else holds its sockets
+# (they are close-on-exec), so a restart listens again at once.
+KillMode=process
+TimeoutStopSec=10
+# Every login's session daemon, and so every user's shell, is a child of
+# this service: sandboxing it (ProtectSystem=, ProtectHome=, PrivateTmp=,
+# NoNewPrivileges=, CapabilityBoundingSet=, SystemCall*=) would confine
+# users' sessions too, as it would sshd's. What is set here hardens the
+# service itself and passes a normal login umask on.
+UMask=0022
+SyslogIdentifier=tern-remote
+
+[Install]
+WantedBy=multi-user.target

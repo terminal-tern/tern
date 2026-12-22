@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tern's remote service: logs clients in and serves their session
+     daemons over QUIC (UDP 8376, and Stencil's relay, my.omp.sh, for
+     clients that reach it by endpoint id where UDP 8376 is not reachable).
+     A system install is a launch daemon running as root; a per-user
+     install is a background launch agent serving only that user.
+     MaterializeDatalessFiles: its sessions download cloud-only files they
+     read, as over ssh, instead of failing with EDEADLK. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>so.stencil.tern.remote</string>
+@SESSION@
+	<key>ProgramArguments</key>
+	<array>
+		<string>@TERN@</string>
+		<string>remote</string>
+		<string>serve</string>
+@ARGS@
+	</array>
+@ENV@
+	<key>MaterializeDatalessFiles</key>
+	<true/>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>@LOG@</string>
+</dict>
+</plist>

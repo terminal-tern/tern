@@ -1,0 +1,16 @@
+# tern: logins through `tern remote serve`. Tern verifies the client (an
+# SSH key or a Tailscale login) and never calls pam_authenticate; the auth
+# stack is here for pam_setcred, as sshd uses it for public-key logins.
+# PAM checks the account and opens the session: SELinux context, the
+# login uid, namespaces, the session keyring, per-user limits, systemd's
+# user session.
+auth       substack     password-auth
+account    required     pam_nologin.so
+account    include      password-auth
+session    required     pam_selinux.so close
+session    required     pam_loginuid.so
+session    required     pam_selinux.so open env_params
+session    required     pam_namespace.so
+session    optional     pam_keyinit.so force revoke
+session    required     pam_limits.so
+session    include      password-auth

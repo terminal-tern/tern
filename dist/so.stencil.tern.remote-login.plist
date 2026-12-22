@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- At graphical login, start the same background job SSH setup starts. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>so.stencil.tern.remote-login</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/sh</string>
+		<string>-c</string>
+		<string>/bin/launchctl print "$1/so.stencil.tern.remote" &gt;/dev/null 2&gt;&amp;1 || exec /bin/launchctl bootstrap "$1" "$2"</string>
+		<string>so.stencil.tern.remote-login</string>
+		<string>user/@UID@</string>
+		<string>@AGENT@</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+</dict>
+</plist>

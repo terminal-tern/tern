@@ -1,0 +1,82 @@
+# Who may log in through `tern remote serve`, as which local user.
+#
+# A login needs BOTH:
+#   1. the client's SSH public key in the target user's
+#      ~/.ssh/authorized_keys (as sshd wants it), and
+#   2. an [[allow]] rule here letting that key act as that user.
+# authorized_keys alone is NOT enough: without a rule every login is
+# refused. The service reads this file afresh for each login; no restart
+# is needed after editing it.
+#
+# The usual rule — any key in alice's own ~/.ssh/authorized_keys logs in as
+# alice (`tern remote install --allow alice` writes it):
+#
+#   [[allow]]
+#   method = "ssh-key"
+#   identity = "*"
+#   users = ["alice"]
+#
+# Client keys: ssh-ed25519, ecdsa-sha2-nistp256/384/521, RSA of 2048 bits
+# or more, and through ssh-agent the security keys sk-ssh-ed25519 and
+# sk-ecdsa-sha2-nistp256. Not DSA, shorter RSA keys, or OpenSSH
+# certificates (list the plain key). The client offers this device's Tern
+# key, then every key in its ssh-agent (ssh_config's IdentityAgent, else
+# $SSH_AUTH_SOCK), then ssh_config's IdentityFiles for the host, then
+# ~/.ssh/id_ed25519, id_ecdsa and id_rsa (unencrypted; ssh-add encrypted
+# ones); up to 16 keys. authorized_keys lines with options Tern cannot
+# enforce (command=, from=, restrict, expiry-time=, no-pty, …) are ignored.
+#
+# Each [[allow]] names an identity — an SSH key's SHA256 fingerprint
+# (`ssh-keygen -lf key.pub`), a Tailscale login (user@github) or a tagged
+# node's first tag (tag:ci), or "*" for any — the method that must have
+# verified it ("ssh-key" or "tailscale"; either when left out), and the
+# users it may act as ("*" is any user except root, or any other account
+# with uid 0).
+#
+# Tailscale identities count only with `tailscale = true`, and only for
+# connections that arrive on this host's Tailscale interface. Turn it on
+# only where nothing but tailscaled can deliver packets from tailnet
+# addresses (100.64.0.0/10, fd7a:115c:a1e0::/48): tailscaled's own firewall
+# rules on Linux, or an equivalent firewall elsewhere. Clients on Cloudflare
+# Mesh log in with SSH keys: Mesh says nothing of who connects, and its
+# addresses are never taken for Tailscale ones.
+#
+# A host without libpam refuses every login unless `pam = "optional"`.
+#
+# Clients reach this host on UDP 8376 or, where that is not reachable (no
+# inbound UDP, a NAT, a firewall), by its endpoint id through Stencil's relay
+# (`sudo tern remote host-key` prints it, as does `tern remote install`):
+# the same rules apply either way.
+#
+# Browser blocks a client opens from this host's panes load their pages
+# through this service, which connects to each page's server for the
+# logged-in client (names resolve here, so this host's localhost and its
+# networks load as they would here). `forward` says where it may connect:
+# "any" (the default: as far as the user's own programs reach), "private"
+# (this host and private networks: loopback, 10/8, 172.16/12, 192.168/16,
+# 100.64/10, link-local, fc00::/7), "local" (this host alone) or "off" (the
+# pages load on the client's machine). It connects as the service's user
+# (root, for the system service).
+#
+# Switches go above the first [[allow]]:
+#
+# tailscale = true
+# pam = "optional"
+# forward = "private"
+#
+# More examples:
+#
+# [[allow]]
+# method = "tailscale"
+# identity = "alice@github"
+# users = ["alice"]
+#
+# [[allow]]
+# method = "ssh-key"
+# identity = "*"
+# users = ["*"]
+#
+# [[allow]]
+# method = "ssh-key"
+# identity = "SHA256:qkBSm3pQ0yH0M0Z8n4y5c5b9ZrWm0Zp0n5b6Q1a2b3c"
+# users = ["root"]

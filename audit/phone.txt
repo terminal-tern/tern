@@ -1,0 +1,6 @@
+# An iPhone for the touch audit: the phone shell over the home indicator. Every scenario plays it
+# first, after its leading `size` commands:
+#
+#   tern audit --size 390x844@3 --prelude app/tern/audit/phone.txt [SCENARIO…]
+phone
+home-indicator 34

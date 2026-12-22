@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tern's master mark on Android's 108dp canvas, inside the 66dp safe zone.
+     The launcher supplies the outer mask and shadow; neither is baked in. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:scaleX="0.84"
+        android:scaleY="0.84">
+        <group
+            android:pivotX="512"
+            android:pivotY="512"
+            android:scaleX="0.82"
+            android:scaleY="0.82"
+            android:translateX="-20"
+            android:translateY="-30">
+            <group
+                android:pivotX="512"
+                android:pivotY="470"
+                android:rotation="-10">
+                <path
+                    android:fillColor="#FFFFFFFF"
+                    android:pathData="M518,448C486,368 446,312 396,300C328,284 248,314 158,392C248,364 318,362 376,378C434,394 478,452 518,548Z" />
+                <group android:pivotX="512" android:scaleX="-1">
+                    <path
+                        android:fillColor="#FFFFFFFF"
+                        android:pathData="M518,448C486,368 446,312 396,300C328,284 248,314 158,392C248,364 318,362 376,378C434,394 478,452 518,548Z" />
+                </group>
+                <path
+                    android:fillColor="#FFFFFFFF"
+                    android:pathData="M512,452C536,452 548,486 546,520C544,556 530,584 512,596C494,584 480,556 478,520C476,486 488,452 512,452Z" />
+            </group>
+        </group>
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="44"
+            android:strokeLineCap="round"
+            android:pathData="M318,674H754" />
+    </group>
+</vector>

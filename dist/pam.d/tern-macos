@@ -1,0 +1,9 @@
+# tern: logins through `tern remote serve`. Tern verifies the client (an
+# SSH key or a Tailscale login) and never calls pam_authenticate; the auth
+# stack is here for pam_setcred, as sshd uses it for public-key logins.
+# PAM checks the account and opens the session. Tern writes utmpx itself
+# (no pam_uwtmp).
+auth       required       pam_opendirectory.so
+account    required       pam_nologin.so
+account    required       pam_opendirectory.so
+session    required       pam_launchd.so
